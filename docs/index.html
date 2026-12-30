@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>phone-browser 설치 — AI에게 진짜 폰 브라우저를</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#111418;--card:#1a1f26;--line:#2a323c;--fg:#eef2f6;--muted:#9fb0c2;--accent:#4ade80;--accent2:#7cc4ff}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-size:19px}
+.brand .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1f7a4d,#4ade80);display:grid;place-items:center;font-size:17px}
+header a.gh{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+header a.gh:hover{color:var(--fg);border-color:#465262}
+h1{font-size:clamp(28px,6.4vw,38px);line-height:1.2;letter-spacing:-.03em;margin:30px 0 8px}
+.lead{color:var(--muted);margin:0 0 22px}
+#download{display:block;width:100%;padding:15px;border-radius:14px;background:#1f7a31;color:#fff;font-weight:700;font-size:17px;text-align:center;text-decoration:none}
+#download:hover{background:#24893a}
+.info{font-size:13.5px;text-align:center;color:var(--muted);margin:10px 0 28px}
+.info a{color:var(--accent2)}
+h2{font-size:20px;margin:34px 0 10px}
+ol.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+ol.steps li{position:relative;padding:14px 0 8px 44px;border-top:1px solid var(--line);counter-increment:s}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:15px;width:28px;line-height:28px;text-align:center;border-radius:50%;background:#16281e;color:var(--accent);border:1px solid #274835;font-weight:700;font-size:14px}
+ol.steps strong{font-size:17px}
+ol.steps p{margin:4px 0;color:var(--muted);font-size:15px}
+code{background:#0c0f13;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.card p{margin:6px 0;color:var(--muted);font-size:15px}
+.card b{color:var(--fg)}
+.videos{display:grid;gap:16px;margin:10px 0 6px}
+.video{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.video h3{margin:0 0 8px;font-size:16px}
+.video video{width:100%;border-radius:10px;display:block;background:#000;aspect-ratio:9/20;object-fit:contain}
+.video p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+details{margin:10px 0;border-top:1px solid var(--line);padding-top:10px}
+details:first-of-type{margin-top:0}
+summary{cursor:pointer;color:var(--accent2);font-weight:600}
+details p{color:var(--muted);font-size:14.5px;margin:8px 0}
+a{color:var(--accent2)}
+footer{margin-top:44px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+ul{margin:8px 0;padding-left:20px;color:var(--muted);font-size:15px}
+li b{color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="index.html"><span class="dot">📱</span>phone-browser</a>
+  <a class="gh" href="https://github.com/kjhchhy/phone-browser" target="_blank" rel="noreferrer">★ GitHub</a>
+</header>
+
+<h1>AI에게 진짜 폰 브라우저를<br>쥐어주세요.</h1>
+<p class="lead">안드로이드 폰에 <b>APK 하나</b>면 끝. Termux·PC·루팅 없이, AI가 내 폰 브라우저를 직접 열고 클릭·입력·캡처합니다. 로그인은 내가 직접 하면 돼요.</p>
+
+<a id="download" href="https://github.com/kjhchhy/phone-browser/releases/latest/download/phone-browser.apk">⬇ phone-browser.apk 다운로드</a>
+<p class="info">v0.16 · 약 9.8MB · Android 7.0 이상 · MIT 라이선스<br><a href="https://github.com/kjhchhy/phone-browser/releases/latest">릴리스 정보 →</a> · <a href="https://github.com/kjhchhy/phone-browser">소스 코드 →</a></p>
+
+<h2>설치 &amp; 사용 방법</h2>
+<ol class="steps">
+  <li><strong>APK 설치</strong><p>위 버튼으로 받은 파일을 열고, 필요하면 "출처를 알 수 없는 앱 설치 허용"을 켜고 설치합니다.</p></li>
+  <li><strong>앱을 열고 배터리 최적화 예외 켜기</strong><p>첫 실행에 뜨는 안내에서 <b>설정 열기 → 허용(제한 없음)</b>. 삼성은 <b>설정 → 애플리케이션 → 폰 브라우저 → 배터리 → 제한 없음</b>, 최근 앱 화면에서 <b>잠금</b>까지 해두면 안정적입니다.</p></li>
+  <li><strong>외부 → Cloudflare 자동 터널 켜기</strong><p>"터널: https://… [연결됨]"이 될 때까지 기다립니다. Cloudflare DNS 전파 때문에 <b>1~8분</b> 걸릴 수 있으니 화면을 켜 둔 채 그대로 두세요. (새 주소는 앱 재시작마다 바뀝니다)</p></li>
+  <li><strong>클립보드에 자동 복사된 안내문을 AI에게 붙여넣기</strong><p>준비가 끝나는 순간 "[폰 브라우저 사용 안내]"가 클립보드로 자동 복사됩니다. 그대로 좋아하는 AI(피클, 클로드 등) 채팅에 붙여넣으세요. 다시 복사할 땐 <b>외부 → 주소·사용법 클립보드 복사</b>.</p></li>
+  <li><strong>로그인·캡차는 내가, 나머지는 AI가</strong><p>AI가 <code>take</code>를 부르거나 내가 화면을 손으로 만지면 자동으로 <b>주황색 "내가 조작"</b> 모드가 됩니다(이 동안 AI 명령은 차단). 끝나면 <b>초록색 "AI에게 넘기기"</b>를 누르세요.</p></li>
+</ol>
+
+<h2>영상으로 보기</h2>
+<div class="videos">
+  <div class="video">
+    <h3>① 설치 &amp; 터널 연결 영상</h3>
+    <video controls playsinline preload="metadata" src="videos/install.mp4"></video>
+    <p>APK 설치 → 외부 → Cloudflare 자동 터널 → 연결 대기 → 안내문 전달 흐름.</p>
+  </div>
+  <div class="video">
+    <h3>② 로그인 테스트 영상</h3>
+    <video controls playsinline preload="metadata" src="videos/login.mp4"></video>
+    <p>AI가 페이지를 열고, 로그인 화면에서 조작권을 넘기고(take), 사람이 로그인한 뒤 다시 AI에게 넘기는(give) 모습.</p>
+  </div>
+</div>
+
+<h2>알아두면 좋아요</h2>
+<details open>
+  <summary>주소가 자꾸 바뀌고 대기가 길면?</summary>
+  <p>Cloudflare Quick Tunnel 주소는 앱/터널을 재시작할 때마다 바뀝니다. 고정 주소가 필요하면 앱의 <b>외부</b>에서 <b>DuckDNS 이름·토큰</b>을 입력하고 <b>저장·갱신</b>하세요. UPnP로 공유기 8787 포트를 열고 <code>http://이름.duckdns.org:8787</code> 고정 주소를 씁니다(HTTP라 암호화는 없음, 공인 IP·UPnP 필요).</p>
+</details>
+<details>
+  <summary>Error 1033 / 530 이 뜬다면</summary>
+  <p>이름은 생겼는데 폰과 연결된 터널이 없다는 뜻입니다. 앱이 꺼졌거나(최근 앱에서 스와이프 종료, 배터리 최적화), 아니면 Cloudflare DNS가 아직 전파되지 않은 경우입니다. 앱이 살아 있는지 확인하고 <b>연결됨</b> 상태인지 보세요. 앱이 직접 DoH로 이름이 풀리는지 확인한 뒤에만 "연결됨"으로 바꿔줍니다.</p>
+</details>
+<details>
+  <summary>보안 주의</summary>
+  <p>인증은 HTTP Basic(아이디 아무거나, 앱이 만든 랜덤 비번)이고 5회 실패 시 30초 잠깁니다. <code>eval</code>은 페이지에서 임의 JS를 실행할 수 있는 강한 권한이므로 신뢰하는 AI에게만 쓰고, <b>비밀번호·결제는 AI에게 시키지 말고 직접</b> 입력하세요. DDNS·직접 접속은 HTTP(비암호화)입니다.</p>
+</details>
+<details>
+  <summary>안 되는 것들</summary>
+  <p>파일 업로드(<code>&lt;input type=file&gt;</code>), 새 창/팝업(target=_blank), 다운로드, PDF 인쇄 등은 지원하지 않습니다. 일부 사이트는 Android WebView 자체를 제한할 수 있습니다.</p>
+</details>
+
+<p style="margin-top:28px"><a href="https://github.com/kjhchhy/phone-browser">GitHub 저장소</a> · <a href="https://github.com/kjhchhy/phone-browser#readme">README</a> · <a href="https://github.com/kjhchhy/phone-browser/releases/latest">릴리스</a></p>
+
+<footer>phone-browser — MIT License. cloudflared(Apache-2.0) 포함. <a href="https://github.com/kjhchhy/phone-browser/blob/master/CREDITS.md">Credits</a></footer>
+</main>
+</body>
+</html>

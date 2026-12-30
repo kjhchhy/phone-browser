@@ -4,6 +4,8 @@
 Termux·PC·루팅 없이, 폰 안의 WebView(시스템 Chromium)를 AI(어시스턴트)가 외부 HTTP(S) API 로 조종하고
 사람은 폰 화면에서 바로 조작권을 가져올 수 있습니다. (v0.16, Android 12 실기기 검증)
 
+**설치 안내 페이지: https://kjhchhy.github.io/phone-browser/install.html** (APK 다운로드·영상·FAQ)
+
 ## 주요 기능
 - **단일 APK (약 10MB)** — 설치 후 앱만 열면 끝. Termux 불필요.
 - 내장 WebView 브라우저: 여러 탭, JS 실행, 클릭/타이핑, 화면 텍스트 추출, JPEG 스크린샷.
