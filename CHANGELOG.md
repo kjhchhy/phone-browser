@@ -1,10 +1,5 @@
 # Changelog
 
-## v0.17 — 2026-12-30 (개인용)
-- **파일 업로드**: WebView 파일 선택기(`onShowFileChooser`) — 사이트의 `<input type=file>` 클릭 시 폰 파일 선택기로 업로드.
-- **파일 다운로드**: `DownloadListener` + DownloadManager(쿠키 전달, Downloads 폴더 저장) + `blob:`/`data:` URL 은 JS로 읽어 저장(`egoDownload` 브리지).
-- **탭 자동 정리**: 탭이 5개 이상이면 오래된 탭부터 자동으로 닫음. 상단 **정리** 버튼 + API `{"action":"tabTidy"}`.
-
 ## v0.16 — 2026-12-30
 - HTTP Basic 아이디를 **아무거나 허용**(`anything` 등)으로 변경 — 비밀번호만 검사.
 - 앱 버전명 0.16.
