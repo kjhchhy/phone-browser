@@ -366,7 +366,7 @@ public class MainActivity extends Activity {
             + "  {\"action\":\"click\",\"selector\":\"#id\"}\n"
             + "  {\"action\":\"type\",\"selector\":\"#id\",\"text\":\"문자열\"}\n"
             + "  {\"action\":\"shot\"}  → {image:\"<base64 jpeg>\"}\n"
-            + "  {\"action\":\"tabNew\",\"url\":\"...\"} / {\"action\":\"tabSelect\",\"x\":0} / {\"action\":\"state\"}\n"
+            + "  {\"action\":\"tabNew\",\"url\":\"...\"} / {\"action\":\"tabSelect\",\"x\":0} / {\"action\":\"tabClose\",\"x\":0} / {\"action\":\"tabTidy\"} / {\"action\":\"state\"}\n"
             + "  {\"action\":\"take\"} 사용자에게 조작 넘김 / {\"action\":\"give\"} AI 재개\n"
             + "규칙: 로그인·캡차는 take 호출 → 사용자가 폰에서 직접 조작 → give → snapshot으로 확인. 비밀번호는 묻거나 입력하지 말 것. manual 중 다른 명령은 {\"ok\":false,\"error\":\"manual\"}. 폰이 꺼지면 응답이 없으니 status로 확인.\n";
         ui.post(new Runnable() { public void run() {
