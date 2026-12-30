@@ -1,0 +1,9 @@
+build/
+jniLibs/
+k.jks
+*.apk
+*.keystore
+AI-INSTRUCTIONS.md
+폰브라우저-피클-전달.txt
+.idea/
+*.iml

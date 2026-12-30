@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light dark}body{font-family:sans-serif;margin:8px}button,input,select{font-size:16px;padding:8px;margin:2px}img{width:100%;border:1px solid gray}</style>
+<b id="s"></b><br>
+<button onclick="act('take')">내가 조작</button><button onclick="act('give')">AI에게 넘기기</button><select id="tabs" onchange="act('tab',{x:+this.value})"></select><br>
+<input id="t" placeholder="글자 또는 주소"><button onclick="act('text',{t:t.value});t.value=''">입력</button><button onclick="act('go',{t:t.value})">이동</button><br>
+<button onclick="act('key',{t:'Enter'})">Enter</button><button onclick="act('key',{t:'Backspace'})">지우기</button><button onclick="act('scroll',{y:-500})">▲</button><button onclick="act('scroll',{y:500})">▼</button>
+<img id="i">
+<script>
+const act=async(a,o={})=>{try{const r=await fetch('/control/act',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,...o})});
+const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status+' '+(d.error||''));
+if('manual' in d)s.textContent=d.manual?'내가 조작 중':'AI 사용 중'}catch(e){s.textContent='실패: '+e.message}};
+i.onclick=e=>{const k=i.naturalWidth/i.clientWidth;act('tap',{x:e.offsetX*k,y:e.offsetY*k})};
+const next=()=>setTimeout(()=>i.src='/control/shot?'+Date.now(),1000);i.onload=i.onerror=next;next();
+setInterval(async()=>{const d=await(await fetch('/control/state')).json();s.textContent=d.manual?'내가 조작 중: '+d.reason:'AI 사용 중';
+if(document.activeElement!==tabs){tabs.replaceChildren(...d.tabs.map((u,n)=>new Option((n+1)+'. '+u.slice(0,30),n)));tabs.value=d.current}},2000);
+</script>
