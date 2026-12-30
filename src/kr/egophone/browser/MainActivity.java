@@ -1,7 +1,6 @@
 package kr.egophone.browser;
 
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -12,15 +11,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.content.ContentValues;
-import android.net.Uri;
-import android.os.Environment;
-import android.provider.MediaStore;
-import android.webkit.CookieManager;
-import android.webkit.DownloadListener;
-import android.webkit.JavascriptInterface;
-import android.webkit.URLUtil;
-import android.webkit.ValueCallback;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -42,8 +32,6 @@ import org.json.JSONObject;
 import org.json.JSONTokener;
 
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -98,9 +86,6 @@ public class MainActivity extends Activity {
     volatile String lastReadyUrl = "";
     volatile String lastLifecycle = "";
     static long lastAlertAt = 0;
-    static final int REQ_FILE = 10001;
-    static final int MAX_TABS = 5;
-    ValueCallback<Uri[]> filePathCallback;
 
     static class Page {
         WebView wv;
@@ -151,11 +136,6 @@ public class MainActivity extends Activity {
         cb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeTab(cur); } });
         applySecondary(cb);
         bar.addView(cb, btnLp(dp(6)));
-        Button tb2 = new Button(this);
-        tb2.setText("정리");
-        tb2.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { tidyTabs(); } });
-        applySecondary(tb2);
-        bar.addView(tb2, btnLp(dp(6)));
         Button eb = new Button(this);
         eb.setText("외부");
         eb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openExternalSettings(); } });
@@ -680,28 +660,6 @@ public class MainActivity extends Activity {
     @Override protected void onPause() { lastLifecycle = "pause " + System.currentTimeMillis(); super.onPause(); }
     @Override protected void onStop() { lastLifecycle = "stop " + System.currentTimeMillis(); super.onStop(); }
 
-    @Override protected void onActivityResult(int req, int res, Intent data) {
-        if (req == REQ_FILE) {
-            if (filePathCallback != null) {
-                Uri[] out = null;
-                if (res == RESULT_OK && data != null) {
-                    ClipData cp = data.getClipData();
-                    if (cp != null) {
-                        int n = cp.getItemCount();
-                        out = new Uri[n];
-                        for (int i = 0; i < n; i++) out[i] = cp.getItemAt(i).getUri();
-                    } else if (data.getData() != null) {
-                        out = new Uri[]{ data.getData() };
-                    }
-                }
-                try { filePathCallback.onReceiveValue(out); } catch (Throwable t) { }
-                filePathCallback = null;
-            }
-            return;
-        }
-        super.onActivityResult(req, res, data);
-    }
-
     @Override public void onBackPressed() {
         Page p = curPage();
         if (p != null && p.wv.canGoBack()) p.wv.goBack();
@@ -763,20 +721,6 @@ public class MainActivity extends Activity {
     }
 
     void createTabUi(String url) {
-        int autoClosed = 0;
-        synchronized (tabs) {
-            while (tabs.size() >= MAX_TABS && tabs.size() > 1) {
-                int victim = -1;
-                for (int i = 0; i < tabs.size(); i++) { if (i != cur) { victim = i; break; } }
-                if (victim < 0) break;
-                Page vp = tabs.remove(victim);
-                box.removeView(vp.wv);
-                vp.wv.destroy();
-                if (cur > victim) cur--;
-                autoClosed++;
-            }
-        }
-        if (autoClosed > 0) toast("탭이 많아 오래된 탭 " + autoClosed + "개 자동 정리했어요");
         WebView w = new WebView(this);
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
@@ -795,27 +739,7 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView v, String u) { p.url = u; p.loaded.countDown(); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) { return false; }
         });
-        w.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (filePathCallback != null) { try { filePathCallback.onReceiveValue(null); } catch (Throwable t) { } }
-                filePathCallback = callback;
-                try {
-                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("*/*");
-                    if (params != null && params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                    startActivityForResult(Intent.createChooser(i, "파일 선택"), REQ_FILE);
-                    return true;
-                } catch (Throwable t) {
-                    filePathCallback = null;
-                    return false;
-                }
-            }
-        });
-        w.setDownloadListener(new DownloadListener() {
-            public void onDownloadStart(String url, String ua, String cd, String mime, long len) { handleDownload(w, url, ua, cd, mime); }
-        });
-        w.addJavascriptInterface(new DlBridge(), "egoDownload");
+        w.setWebChromeClient(new WebChromeClient());
         w.setOnTouchListener(new View.OnTouchListener() {
             public boolean onTouch(View v, android.view.MotionEvent e) {
                 if (e.getAction() == android.view.MotionEvent.ACTION_DOWN && !manual) {
@@ -859,116 +783,6 @@ public class MainActivity extends Activity {
         final CountDownLatch l = new CountDownLatch(1);
         ui.post(new Runnable() { public void run() { selectTabOnUi(i); l.countDown(); } });
         try { l.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { }
-    }
-
-    public class DlBridge {
-        @JavascriptInterface public void saveDownload(final String name, final String mime, final String dataUrl) {
-            try {
-                int c = dataUrl.indexOf(',');
-                if (c < 0) return;
-                byte[] bytes = Base64.decode(dataUrl.substring(c + 1), Base64.DEFAULT);
-                final String fn = saveName(name, mime);
-                saveToDownloads(fn, mime, bytes);
-                toast("다운로드 저장: " + fn);
-            } catch (Throwable t) {
-                toast("다운로드 실패: " + t.getMessage());
-            }
-        }
-    }
-
-    String saveName(String name, String mime) {
-        String n = (name == null ? "" : name).replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "_").trim();
-        if (n.length() == 0 || n.equals("download") || n.equals("blob")) n = "download-" + System.currentTimeMillis();
-        if (!n.contains(".")) {
-            if ("application/pdf".equals(mime)) n += ".pdf";
-            else if (mime != null && mime.startsWith("image/")) n += "." + mime.substring(6).split(";")[0];
-            else if (mime != null && mime.startsWith("text/")) n += ".txt";
-        }
-        return n;
-    }
-
-    void saveToDownloads(String name, String mime, byte[] bytes) throws Exception {
-        if (android.os.Build.VERSION.SDK_INT >= 29) {
-            ContentValues cv = new ContentValues();
-            cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-            if (mime != null && mime.length() > 0) cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-            cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-            if (uri == null) throw new Exception("media insert fail");
-            OutputStream os = getContentResolver().openOutputStream(uri);
-            os.write(bytes);
-            os.close();
-        } else {
-            File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-            if (!dir.exists()) dir.mkdirs();
-            FileOutputStream fo = new FileOutputStream(new File(dir, name));
-            fo.write(bytes);
-            fo.close();
-        }
-    }
-
-    void handleDownload(final WebView w, final String url, String ua, String cd, String mime) {
-        try {
-            if (url.startsWith("data:")) {
-                int c = url.indexOf(',');
-                if (c > 0) {
-                    String hdr = url.substring(5, c);
-                    boolean isB64 = hdr.contains("base64");
-                    byte[] bytes = isB64 ? Base64.decode(url.substring(c + 1), Base64.DEFAULT) : Uri.decode(url.substring(c + 1)).getBytes("UTF-8");
-                    String m = hdr.contains(";") ? hdr.split(";")[0] : (mime == null ? "application/octet-stream" : mime);
-                    if (m == null || m.length() == 0) m = "application/octet-stream";
-                    String fn = saveName("download", m);
-                    saveToDownloads(fn, m, bytes);
-                    toast("다운로드 저장: " + fn);
-                    return;
-                }
-            }
-            if (url.startsWith("blob:")) {
-                String js = "(function(){fetch(" + JSONObject.quote(url) + ").then(r=>r.blob()).then(b=>{var fr=new FileReader();fr.onload=function(){egoDownload.saveDownload('download', b.type||'', String(fr.result));};fr.readAsDataURL(b);}).catch(function(e){console.log(e);});})()";
-                w.evaluateJavascript(js, null);
-                toast("파일 준비 중…");
-                return;
-            }
-            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-            if (ua != null && ua.length() > 0) r.addRequestHeader("User-Agent", ua);
-            try { String cookie = CookieManager.getInstance().getCookie(url); if (cookie != null) r.addRequestHeader("Cookie", cookie); } catch (Throwable t) { }
-            String fn = URLUtil.guessFileName(url, cd, mime);
-            r.setTitle(fn);
-            r.setDescription("phone-browser");
-            r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fn);
-            if (mime != null && mime.length() > 0) r.setMimeType(mime);
-            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-            if (dm == null) throw new Exception("download manager unavailable");
-            dm.enqueue(r);
-            toast("다운로드 시작: " + fn);
-        } catch (Throwable t) {
-            toast("다운로드 실패: " + t.getMessage());
-        }
-    }
-
-    void toast(final String s) {
-        ui.post(new Runnable() { public void run() { Toast.makeText(MainActivity.this, s, Toast.LENGTH_SHORT).show(); } });
-    }
-
-    void tidyTabs() {
-        ui.post(new Runnable() { public void run() {
-            int closed = 0;
-            synchronized (tabs) {
-                while (tabs.size() > 1) {
-                    int victim = -1;
-                    for (int i = 0; i < tabs.size(); i++) { if (i != cur) { victim = i; break; } }
-                    if (victim < 0) break;
-                    Page vp = tabs.remove(victim);
-                    box.removeView(vp.wv);
-                    vp.wv.destroy();
-                    if (cur > victim) cur--;
-                    closed++;
-                }
-                selectTabOnUi(cur);
-            }
-            Toast.makeText(MainActivity.this, "탭 정리 완료 (" + closed + "개 닫음)", Toast.LENGTH_SHORT).show();
-        } });
     }
 
     void closeTab(final int i) {
@@ -1165,7 +979,6 @@ public class MainActivity extends Activity {
         }
         if (a.equals("tabSelect")) { selectTab(r.getInt("x")); return stateJson(); }
         if (a.equals("tabClose")) { closeTab(r.optInt("x", cur)); return stateJson(); }
-        if (a.equals("tabTidy")) { tidyTabs(); try { Thread.sleep(150); } catch (InterruptedException e) { } return stateJson(); }
         return new JSONObject().put("ok", false).put("error", "unknown action");
     }
 }

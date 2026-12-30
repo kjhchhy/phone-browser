@@ -11,7 +11,7 @@ rm -rf build
 mkdir -p build/classes
 $JDK/bin/javac -nowarn -encoding utf-8 --release 8 -classpath "$PLAT" -d build/classes $(find src -name '*.java')
 $BT/d8 --lib "$PLAT" --min-api 26 --output build $(find build/classes -name '*.class')
-$BT/aapt2 link -o build/base.apk -I "$PLAT" --manifest AndroidManifest.xml -A assets --min-sdk-version 26 --target-sdk-version 34 --version-code 17 --version-name 0.17
+$BT/aapt2 link -o build/base.apk -I "$PLAT" --manifest AndroidManifest.xml -A assets --min-sdk-version 26 --target-sdk-version 34 --version-code 16 --version-name 0.16
 python3 - <<'P'
 import zipfile
 z = zipfile.ZipFile('build/base.apk', 'a', zipfile.ZIP_DEFLATED)
